@@ -107,3 +107,26 @@ public static void NextEvent()
 </code></pre>
 
 To see the testing of this code, again open up the Events Scene in Project3. A note eventThree will not show up in the console, this is because during the testing, there were not listeners subscribed to the event. This is to show that an event could be triggered, but if nothing is listening to it, then nothing will happen.
+
+*Unity Events*
+
+Now that you have an understanding of how to create your own events, it's time to show what Unity offers. They have their own event system called *Unity Events* the nice thing about these events is that they show up in the inspector. So they can be configured by your designers. If you've ever done any UI work with Unity then you are somewhat familiar with *Unity Events* already, as the buttons for the UI all use *Unity Events*. A few limitations to the *Unity Events* is that they can take a maximum of one parameter, and that parameter has to be a common Unity type, so int, string, float, monobehaviour, or GameObject all work. This still gives a great amount of flexibility as almost every object you'll create is a GameObject, or inherits from MonoBehaviour.
+
+To Create a Unity even you would need something like the following.
+
+<pre><code>
+
+using UnityEngine.Events;
+
+public UnityEvent OnObjectStart; // Unity Event Object, public so it shows in the Inspector
+
+// Use this for initialization
+void Start () {
+
+    OnObjectStart.Invoke(); // Calls the UnityEvent in this Objects start function
+
+}
+
+</code></pre>
+
+Where the real magic happens is in the inspector. You can now attach any public function from any game object in the game to this Unity Event, and it will run. This is great as it allows you to set up events for the designers to create particle effects, or drop loot on enemies when they die by creating an OnDie Unity event. This gives more flexibility to your designers, and will help free up some of your time using Unity Events. To see how this code was tested, again Open the *Events* scene within Project3
