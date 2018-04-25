@@ -1,0 +1,109 @@
+*Events*
+
+In video game an *Event* can be anything you want. A player walking into a particular building can be an event, killing an enemy player, the player dying, finishing a level. These are all examples of things that could be Events. One of the biggest things with programming video games is the Event driven design. What this means is when one of these events occurs, other parts of the game will react to it in a specific way. The question is how do we get the other parts to know an event has happened. Well that's what the following will cover, how to create Events and Event Queues.
+
+First off the event can be anything you want, it could be a simple as a string, or you could use a struct or class to create an event type that holds more information about the event. Exactly how much control you need will determine exactly how you will create the event. In the struct bellow I only show a single integer variable to hold event data, but this could be any data type you need for your Event.
+
+<pre><code>
+
+public string eventID;
+
+public struct Event
+{
+    public string eventID;
+    public int eventData;
+}
+
+</code></pre>
+
+Now that you have some form of Event variable created, we can get into how other objects will know when this Event has happened. We need a few things to make this happen. A *Delegate* to hold the functions of the Event. A *Dictionary* which will hold all of the delegates and events, and a function to tell other objects to "listen" for an event, or to stop listening for an event. For a description of what a *Delegate* is you can look at my Project1's wiki on this github as I explain it there. A *Dictionary* is a type of HashTable. A HashTable has a key, and a value, the way we will create it is our *Event* is the *Key*, and the *Delegate* is our *Value*, so any time we call for our *Event*, it returns the *Delegate*. The Following is a code example of how this would all work together.
+
+<pre><code>
+
+public struct Event
+{
+    public string eventID;
+    public int eventData;
+}
+
+public class EventManager
+{
+    //Creates the delegate for the Event calls
+    public delegate void CallbackMethod();
+
+    //Creates the Dictionary to hold the event names, and the listeners subscribed to that event
+    private Dictionary<Event, CallbackMethod> listeners = new Dictionary<Event, CallbackMethod>();
+
+    //Function that adds events and listeners to the dictionary
+    public void SubscribeListeners(Event inEvent, CallbackMethod listener)
+    {
+        //If the event is not in the dictionary
+        if(!listeners.ContainsKey(inEvent))
+        {
+            //Adds the event, and subscribes the listener to the event;
+            listeners.Add(inEvent, listener);
+        }
+        //If the event IS in the dictionary
+        else
+        {
+            //Subscribes the listener to that event
+            listeners[inEvent] += listener;
+        }
+    }
+
+    //This function removes a listener from an event
+    public void UnsubscribeListener(Event inEvent, CallbackMethod listener)
+    {
+        //If the event is found in the dictionary
+        if(listeners.ContainsKey(inEvent))
+        {
+            listeners -= listener;  // Unsubscribes the listener from that event
+            
+            //If the event has no active listeners
+            if(listeners[inEvent] == null)
+            {
+                listeners.Remove(inEvent);  // Removes the event from the dictionary
+            }
+        }
+        //If the event is not in the dictionary do nothing
+    }
+
+    public void TriggerEvent(Event inEvent)
+    {
+        if(listeners.ContainsKey(inEvent))
+        {
+            listeners[inEvent]();
+        }
+    }
+}
+</code></pre>
+
+If you would like to see how the following code can be tested, there is an Events Scene in the project with all the testing.
+
+*Event Queues*
+
+Event Queues are used if we have a large number of events happening at the same time. They allow us to run the events in the order they were sent, and can help us manage our resources better. For example say we have thousands of events triggered at the same time by the AI within our game, and then our game has to try to process all of these events in the same frame draw. This can cause our game to have an FPS drop which will cause a bad experience for the player. With an Event Queue it lets you handle how the events get processed more efficiently. You could do things such as limit how many events get processed per frame draw and many other checks. You can even create multiple queue's with different levels of Priority, so that if it's a High Priority even such as player damage, then it will get processed before something like getting an achievement. To Create an event queue is simple, in the EventManager create a Queue object that holds your event information, then create functions to add and event to the Queue, and a function to run the events in the Queue. It would look something like the following.
+
+<pre><code>
+// All of this is in the EventManager posted above
+
+// Creates the Queue to hold events
+public static Queue<Event> eventQueue = new Queue<Event>();
+
+//Function to add events to the Queue
+public static void QueueEvent(Event inEvent)
+{
+    eventQueue.Enqueue(inEvent); //Places the event at the end of the Queue
+}
+
+public static void NextEvent()
+{
+    // If the queue is not empty
+    if(eventQueue.Count > 0)
+    {
+        TriggerEvent(eventQueue.Dequeue()); // Calls TriggerEvent and removes the first event in the Queue
+    }
+}
+</code></pre>
+
+To see the testing of this code, again open up the Events Scene in Project3. A note eventThree will not show up in the console, this is because during the testing, there were not listeners subscribed to the event. This is to show that an event could be triggered, but if nothing is listening to it, then nothing will happen.
